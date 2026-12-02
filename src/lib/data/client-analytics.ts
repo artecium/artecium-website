@@ -3,6 +3,11 @@ import {
   fromQueryResult,
   skippedFetchResult,
 } from "@/lib/data/supabase-query";
+import {
+  CLIENT_GOOGLE_CONNECTION_STATUSES,
+  isGoogleConnectionReadyForMetrics,
+  pickPreferredGoogleConnection,
+} from "@/lib/data/client-google-integrations";
 import { createClient } from "@/lib/supabase/server";
 
 export interface ClientAnalyticsConnection {
@@ -40,14 +45,15 @@ export async function getClientAnalyticsOverview(
 
   const supabase = await createClient();
 
-  const { data: connection, error: connectionError } = await supabase
+  const { data: connectionRows, error: connectionError } = await supabase
     .from("analytics_connections")
     .select("id, property_id, display_name, status, connected_at, last_sync_at")
     .in("company_id", companyIds)
-    .eq("status", "active")
+    .in("status", [...CLIENT_GOOGLE_CONNECTION_STATUSES])
     .order("connected_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .limit(5);
+
+  const connection = pickPreferredGoogleConnection(connectionRows ?? []);
 
   if (connectionError) {
     return fromQueryResult(
@@ -62,6 +68,25 @@ export async function getClientAnalyticsOverview(
     return fromQueryResult(
       "client-analytics.getClientAnalyticsOverview",
       empty,
+      null,
+      empty,
+    );
+  }
+
+  if (!isGoogleConnectionReadyForMetrics(connection.status)) {
+    return fromQueryResult(
+      "client-analytics.getClientAnalyticsOverview",
+      {
+        connection: {
+          id: connection.id as string,
+          property_id: (connection.property_id as string | null) ?? null,
+          display_name: (connection.display_name as string | null) ?? null,
+          status: connection.status as string,
+          connected_at: (connection.connected_at as string | null) ?? null,
+          last_sync_at: (connection.last_sync_at as string | null) ?? null,
+        },
+        metrics: [],
+      },
       null,
       empty,
     );

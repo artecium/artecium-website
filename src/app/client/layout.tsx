@@ -3,7 +3,6 @@ import { PlatformShell } from "@/components/platform/PlatformShell";
 import { buildClientNavSections } from "@/config/navigation/platform";
 import { getClientNavBadgeCounts } from "@/lib/data/client-nav-badges";
 import { resolveLocale } from "@/i18n/config";
-import { getUserAreaAccess } from "@/lib/auth/area-access.server";
 import { requireClientAuth } from "@/lib/auth/session";
 import {
   clientAreaHref,
@@ -74,13 +73,12 @@ export default async function ClientLayout({
 
   const session = await requireClientAuth();
   const navBadges = await getClientNavBadgeCounts(session);
-  const areaAccess = await getUserAreaAccess();
-
   return (
     <PlatformShell
       profile={session.profile}
       navSections={buildClientNavSections((key) => tNav(key), hostname, navBadges, {
-        includeBooking: areaAccess?.hasBookingPortal === true,
+        // Booking / Reservas nav lives on booking.artecium.com only — not in the client portal shell.
+        includeBooking: false,
       })}
       areaTitle={tClient("areaTitle")}
       areaLabel={tClient("areaLabel")}

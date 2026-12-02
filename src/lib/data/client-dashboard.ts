@@ -1,5 +1,9 @@
-import { FEATURE_SLUGS, SERVICE_SLUGS } from "@/config/services/catalog";
-import { hasFeature } from "@/lib/services/entitlements";
+import {
+  clientHasAnalyticsService,
+  clientHasSeoService,
+  isAnalyticsIncluded,
+  isSeoIncluded,
+} from "@/lib/data/client-metrics-entitlements";
 import {
   type DataFetchResult,
   fromQueryResult,
@@ -50,45 +54,12 @@ export function countActiveClientSubscriptions(
   return subscriptions.filter(isActiveSubscription).length;
 }
 
-export function clientHasAnalyticsService(
-  subscriptions: ClientSubscription[],
-): boolean {
-  return subscriptions.some(
-    (subscription) =>
-      isActiveSubscription(subscription) &&
-      subscription.service?.slug === SERVICE_SLUGS.ANALYTICS,
-  );
-}
-
-export function clientHasSeoService(
-  subscriptions: ClientSubscription[],
-): boolean {
-  return subscriptions.some(
-    (subscription) =>
-      isActiveSubscription(subscription) &&
-      subscription.service?.slug === SERVICE_SLUGS.SEO,
-  );
-}
-
-export function isAnalyticsIncluded(
-  subscriptions: ClientSubscription[],
-  entitlements: SubscriptionEntitlement[],
-): boolean {
-  return (
-    hasFeature(entitlements, FEATURE_SLUGS.ANALYTICS_ACCESS) ||
-    clientHasAnalyticsService(subscriptions)
-  );
-}
-
-export function isSeoIncluded(
-  subscriptions: ClientSubscription[],
-  entitlements: SubscriptionEntitlement[],
-): boolean {
-  return (
-    hasFeature(entitlements, FEATURE_SLUGS.SEO_ACCESS) ||
-    clientHasSeoService(subscriptions)
-  );
-}
+export {
+  clientHasAnalyticsService,
+  clientHasSeoService,
+  isAnalyticsIncluded,
+  isSeoIncluded,
+} from "@/lib/data/client-metrics-entitlements";
 
 export async function getDashboardTickets(
   companyIds: string[],

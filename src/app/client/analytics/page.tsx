@@ -13,6 +13,7 @@ import {
   buildAnalyticsPeriodReport,
   mergeAnalyticsBreakdowns,
 } from "@/lib/data/client-analytics-report";
+import { isGoogleConnectionReadyForMetrics } from "@/lib/data/client-google-integrations";
 import { getClientAnalyticsOverview } from "@/lib/data/client-analytics";
 import { clientHasAnalyticsService, isAnalyticsIncluded } from "@/lib/data/client-dashboard";
 import { formatDate, formatStatusLabel } from "@/lib/data/client-format";
@@ -327,6 +328,18 @@ export default async function ClientAnalyticsPage({
       <>
         <PageHeader title={t("title")} description={t("description")} />
         <EmptyState title={t("notConnectedTitle")} description={t("notConnectedDescription")} />
+      </>
+    );
+  }
+
+  if (!isGoogleConnectionReadyForMetrics(overview.connection.status)) {
+    return (
+      <>
+        <PageHeader title={t("title")} description={t("description")} />
+        <EmptyState
+          title={t("pendingPropertyTitle")}
+          description={t("pendingPropertyDescription")}
+        />
       </>
     );
   }

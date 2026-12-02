@@ -3,6 +3,11 @@ import {
   fromQueryResult,
   skippedFetchResult,
 } from "@/lib/data/supabase-query";
+import {
+  CLIENT_GOOGLE_CONNECTION_STATUSES,
+  isGoogleConnectionReadyForMetrics,
+  pickPreferredGoogleConnection,
+} from "@/lib/data/client-google-integrations";
 import { createClient } from "@/lib/supabase/server";
 
 export interface ClientSeoConnection {
@@ -40,14 +45,15 @@ export async function getClientSeoOverview(
 
   const supabase = await createClient();
 
-  const { data: connection, error: connectionError } = await supabase
+  const { data: connectionRows, error: connectionError } = await supabase
     .from("seo_connections")
     .select("id, site_url, display_name, status, connected_at, last_sync_at")
     .in("company_id", companyIds)
-    .eq("status", "active")
+    .in("status", [...CLIENT_GOOGLE_CONNECTION_STATUSES])
     .order("connected_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .limit(5);
+
+  const connection = pickPreferredGoogleConnection(connectionRows ?? []);
 
   if (connectionError) {
     return fromQueryResult(
@@ -60,6 +66,25 @@ export async function getClientSeoOverview(
 
   if (!connection) {
     return fromQueryResult("client-seo.getClientSeoOverview", empty, null, empty);
+  }
+
+  if (!isGoogleConnectionReadyForMetrics(connection.status)) {
+    return fromQueryResult(
+      "client-seo.getClientSeoOverview",
+      {
+        connection: {
+          id: connection.id as string,
+          site_url: (connection.site_url as string | null) ?? null,
+          display_name: (connection.display_name as string | null) ?? null,
+          status: connection.status as string,
+          connected_at: (connection.connected_at as string | null) ?? null,
+          last_sync_at: (connection.last_sync_at as string | null) ?? null,
+        },
+        metrics: [],
+      },
+      null,
+      empty,
+    );
   }
 
   const { data: metrics, error: metricsError } = await supabase

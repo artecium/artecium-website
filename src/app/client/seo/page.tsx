@@ -16,6 +16,7 @@ import {
   buildSeoPeriodReport,
   mergeSeoBreakdowns,
 } from "@/lib/data/client-seo-report";
+import { isGoogleConnectionReadyForMetrics } from "@/lib/data/client-google-integrations";
 import { getClientSeoOverview } from "@/lib/data/client-seo";
 import {
   getClientSubscriptions,
@@ -213,19 +214,13 @@ async function SeoBody({
             {
               key: "ctr",
               label: t("colCtr"),
-              render: (r) =>
-                r.ctr !== null && r.ctr !== undefined
-                  ? `${(Number(r.ctr) * 100).toFixed(2)}%`
-                  : "—",
+              format: "ratioPercent",
               sortAs: "number",
             },
             {
               key: "position",
               label: t("colPosition"),
-              render: (r) =>
-                r.position !== null && r.position !== undefined
-                  ? Number(r.position).toFixed(1)
-                  : "—",
+              format: "decimal1",
               sortAs: "number",
             },
           ]}
@@ -248,19 +243,13 @@ async function SeoBody({
             {
               key: "ctr",
               label: t("colCtr"),
-              render: (r) =>
-                r.ctr !== null && r.ctr !== undefined
-                  ? `${(Number(r.ctr) * 100).toFixed(2)}%`
-                  : "—",
+              format: "ratioPercent",
               sortAs: "number",
             },
             {
               key: "position",
               label: t("colPosition"),
-              render: (r) =>
-                r.position !== null && r.position !== undefined
-                  ? Number(r.position).toFixed(1)
-                  : "—",
+              format: "decimal1",
               sortAs: "number",
             },
           ]}
@@ -325,18 +314,12 @@ async function SeoBody({
             {
               key: "ctr",
               label: t("ctr"),
-              render: (r) =>
-                r.ctr !== null && r.ctr !== undefined
-                  ? `${(Number(r.ctr) * 100).toFixed(2)}%`
-                  : "—",
+              format: "ratioPercent",
             },
             {
               key: "average_position",
               label: t("avgPosition"),
-              render: (r) =>
-                r.average_position !== null && r.average_position !== undefined
-                  ? Number(r.average_position).toFixed(1)
-                  : "—",
+              format: "decimal1",
             },
           ]}
         />
@@ -393,6 +376,18 @@ export default async function ClientSeoPage({
       <>
         <PageHeader title={t("title")} description={t("description")} />
         <EmptyState title={t("notConnectedTitle")} description={t("notConnectedDescription")} />
+      </>
+    );
+  }
+
+  if (!isGoogleConnectionReadyForMetrics(overview.connection.status)) {
+    return (
+      <>
+        <PageHeader title={t("title")} description={t("description")} />
+        <EmptyState
+          title={t("pendingPropertyTitle")}
+          description={t("pendingPropertyDescription")}
+        />
       </>
     );
   }

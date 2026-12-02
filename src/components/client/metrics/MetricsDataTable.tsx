@@ -2,10 +2,15 @@
 
 import { useMemo, useState } from "react";
 
+export type MetricsCellFormat = "ratioPercent" | "decimal1";
+
 export interface MetricsTableColumn<T> {
   key: keyof T | string;
   label: string;
   align?: "left" | "right";
+  /** Serializable display formatter (safe to pass from Server Components). */
+  format?: MetricsCellFormat;
+  /** @deprecated Use `format` — only for Client Component callers. */
   render?: (row: T) => string;
   /** Serializable sort hint (sort logic stays in this Client Component). */
   sortAs?: "number" | "string";
@@ -21,12 +26,26 @@ interface MetricsDataTableProps<T extends Record<string, unknown>> {
   exportLabel?: string;
 }
 
+function formatCellValue(raw: unknown, format?: MetricsCellFormat): string {
+  if (raw === null || raw === undefined) return "—";
+  if (format === "ratioPercent") {
+    const n = Number(raw);
+    return Number.isFinite(n) ? `${(n * 100).toFixed(2)}%` : "—";
+  }
+  if (format === "decimal1") {
+    const n = Number(raw);
+    return Number.isFinite(n) ? n.toFixed(1) : "—";
+  }
+  return String(raw);
+}
+
 function cellValue<T extends Record<string, unknown>>(
   row: T,
   col: MetricsTableColumn<T>,
 ): string {
   if (col.render) return col.render(row);
   const v = row[col.key as keyof T];
+  if (col.format) return formatCellValue(v, col.format);
   return v === null || v === undefined ? "—" : String(v);
 }
 

@@ -55,6 +55,7 @@
     "db:apply:booking-024": "node scripts/booking-apply-migration-024.mjs",
     "verify:area-access": "node --import ./scripts/node-at-alias.mjs --experimental-strip-types scripts/verify-area-access.mjs",
     "verify:google-oauth": "node --experimental-strip-types scripts/verify-google-oauth.mjs",
+    "verify:client-metrics-access": "node --import ./scripts/node-at-alias.mjs --experimental-strip-types scripts/verify-client-metrics-access.mjs",
     "verify:lab-guards": "node --import ./scripts/node-at-alias.mjs --experimental-strip-types scripts/verify-lab-guards.mjs"
   },
   "dependencies": {
